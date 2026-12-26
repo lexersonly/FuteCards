@@ -21,3 +21,9 @@ Exemplo de carta:
 ```
 
 Se faltar uma foto, só aquela carta mostra as iniciais. O instalador inclui o pacote que estiver preparado na máquina, então confira os direitos das imagens antes de distribuir um executável.
+
+## Imagem própria em uma carta
+
+No jogo, abra a carta no Álbum e use **Trocar imagem**. Dá para colar o link da página do jogador no eFHUB
+(`https://efhub.com/players/...`) ou escolher um arquivo PNG, JPG ou WebP. O jogo baixa só a imagem daquele link,
+quando a pessoa pede, e guarda em `card-images`, na pasta de dados do jogo. Nada disso entra no repositório nem no instalador.

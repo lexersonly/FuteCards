@@ -166,6 +166,12 @@
 .fc-card[data-rarity="lenda"] { --m1: #7a5330; --m2: #f3c793; --m3: #26170b; --glow: #67e8f9; }
 .fc-card[data-rarity="icone"] { --m1: #8d8d8d; --m2: #fff; --m3: #141414; --glow: #f0abfc; }
 
+/* Imagem própria: ela já traz moldura e fundo, então só entram geral, posição e nome. */
+.fc-card[data-custom] { overflow: hidden; border-radius: 4% / 2.8%; }
+.fc-card .base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fc-card[data-custom] .ovr { position: absolute; left: 5cqw; top: 5cqw; }
+.fc-card[data-custom] .name { position: absolute; }
+
 /* Moldura: chapa metálica com cantos chanfrados, filete escuro e cantoneiras. */
 .fc-card .frame { position: absolute; inset: 0; clip-path: polygon(6cqw 0, 94cqw 0, 100% 6cqw, 100% calc(100% - 6cqw), 94cqw 100%, 6cqw 100%, 0 calc(100% - 6cqw), 0 6cqw); background: linear-gradient(135deg, var(--m2), var(--m1) 18%, var(--m3) 34%, var(--m1) 50%, var(--m2) 63%, var(--m1) 76%, var(--m3)); }
 .fc-card .frame::after { content: ""; position: absolute; inset: 1.1cqw; clip-path: inherit; background: linear-gradient(160deg, var(--m3), var(--m1) 45%, var(--m3)); }

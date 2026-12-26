@@ -46,8 +46,8 @@ export function App() {
   useEffect(() => {
     let active = true
     void (async () => {
-      const local = await window.futecards.loadCatalog().catch(() => null)
-      const loaded = local ?? createDemoCatalog()
+      const [local, custom] = await Promise.all([window.futecards.loadCatalog().catch(() => null), window.futecards.loadCardImages().catch(() => ({}))])
+      const loaded: Catalog = { ...(local ?? createDemoCatalog()), custom }
       const save = await window.futecards.loadSave().catch(() => null)
       if (!active) return
       if (save?.state && fits(save.state, loaded)) {
@@ -69,10 +69,12 @@ export function App() {
 
   const update = useCallback<GameContextValue['update']>((change) => setState((current) => (current ? change(current) : current)), [])
 
+  const setCardImages = useCallback<GameContextValue['setCardImages']>((custom) => setCatalog((current) => current && { ...current, custom }), [])
+
   const cardById = useMemo(() => new Map(catalog?.cards.map((c) => [c.id, c])), [catalog])
   const value = useMemo(
-    () => (catalog && state ? { catalog, cardById, state, update, notify, goTo: setScreen } : null),
-    [catalog, cardById, state, update, notify],
+    () => (catalog && state ? { catalog, cardById, state, update, notify, setCardImages, goTo: setScreen } : null),
+    [catalog, cardById, state, update, notify, setCardImages],
   )
 
   if (!catalog) return <p className="grid h-full place-items-center text-muted-foreground">Carregando...</p>
