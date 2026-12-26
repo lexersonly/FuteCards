@@ -166,6 +166,12 @@
 .fc-card[data-rarity="lenda"] { --m1: #7a5330; --m2: #f3c793; --m3: #26170b; --glow: #67e8f9; }
 .fc-card[data-rarity="icone"] { --m1: #8d8d8d; --m2: #fff; --m3: #141414; --glow: #f0abfc; }
 
+/* Imagem própria: ela já traz moldura e fundo, então só entram geral, posição e nome. */
+.fc-card[data-custom] { overflow: hidden; border-radius: 4% / 2.8%; }
+.fc-card .base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fc-card[data-custom] .ovr { position: absolute; left: 5cqw; top: 5cqw; }
+.fc-card[data-custom] .name { position: absolute; }
+
 /* Moldura: chapa metálica com cantos chanfrados, filete escuro e cantoneiras. */
 .fc-card .frame { position: absolute; inset: 0; clip-path: polygon(6cqw 0, 94cqw 0, 100% 6cqw, 100% calc(100% - 6cqw), 94cqw 100%, 6cqw 100%, 0 calc(100% - 6cqw), 0 6cqw); background: linear-gradient(135deg, var(--m2), var(--m1) 18%, var(--m3) 34%, var(--m1) 50%, var(--m2) 63%, var(--m1) 76%, var(--m3)); }
 .fc-card .frame::after { content: ""; position: absolute; inset: 1.1cqw; clip-path: inherit; background: linear-gradient(160deg, var(--m3), var(--m1) 45%, var(--m3)); }
@@ -176,6 +182,8 @@
 .fc-card .word { left: -2%; right: -2%; top: 3%; text-align: center; white-space: nowrap; font-size: 31cqw; line-height: .9; font-weight: 900; font-stretch: 75%; letter-spacing: -.02em; background: linear-gradient(#fffbe6, var(--glow) 55%, var(--m1)); background-clip: text; color: transparent; filter: drop-shadow(0 .8cqw 0 rgb(0 0 0 / .55)); opacity: .92; }
 .fc-card .portrait { left: 2%; width: 96%; bottom: 14%; height: 83%; object-fit: contain; object-position: 45% bottom; filter: contrast(1.08) saturate(1.1) drop-shadow(0 0 3cqw rgb(0 0 0 / .6)); }
 .fc-card .portrait[data-paired] { left: -14%; width: 112%; bottom: 20%; height: 78%; mask-image: linear-gradient(#000 58%, transparent 98%); }
+/* Sem retrato, a própria foto em jogo aparece ampliada ao fundo. */
+.fc-card .ghost { left: -30%; top: 4%; width: 170%; height: 150%; object-fit: contain; object-position: center top; opacity: .5; filter: saturate(.6) contrast(1.1) drop-shadow(0 0 4cqw var(--glow)); mask-image: linear-gradient(#000 30%, transparent 62%); }
 .fc-card .action { right: -1%; bottom: 13%; width: 76%; height: 57%; object-fit: contain; object-position: right bottom; filter: contrast(1.08) saturate(1.15) drop-shadow(0 0 1.2cqw rgb(0 0 0 / .95)) drop-shadow(0 0 3.4cqw var(--glow)); }
 .fc-card .action[data-solo] { left: 3%; width: 94%; height: 80%; object-position: center bottom; }
 .fc-card .floor { inset: 48% 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--m3) 55%, #000) 72%); }

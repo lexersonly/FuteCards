@@ -1,7 +1,9 @@
-import { app, BrowserWindow, ipcMain, net, protocol, session, shell, type IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, net, protocol, session, shell, type IpcMainInvokeEvent } from 'electron'
+import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { CHANNELS } from '../shared/api'
+import { CHANNELS, type CardImageResult } from '../shared/api'
+import { imageUrlFromLink, listCardImages, MAX_IMAGE_BYTES, removeCardImage, saveCardImage } from '../storage/card-images'
 import { loadSave, writeSave } from '../storage/save-store'
 import { loadLocalCatalog, resolveInside } from './catalog'
 
@@ -15,6 +17,7 @@ const packDir = app.isPackaged
 // Permite testes e2e com um perfil isolado, sem tocar no save real.
 if (process.env['FUTECARDS_USER_DATA']) app.setPath('userData', path.resolve(process.env['FUTECARDS_USER_DATA']))
 const saveDir = (): string => path.join(app.getPath('userData'), 'saves')
+const imageDir = (): string => path.join(app.getPath('userData'), 'card-images')
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } },
@@ -27,7 +30,9 @@ function serveApp(): void {
     const url = new URL(request.url)
     if (url.host !== 'game') return new Response(null, { status: 404 })
     const name = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html'
-    const file = name.startsWith('pack/') ? resolveInside(packDir, name.slice(5)) : resolveInside(rendererDir, name)
+    const file = name.startsWith('pack/') ? resolveInside(packDir, name.slice(5))
+      : name.startsWith('mine/') ? resolveInside(imageDir(), name.slice(5))
+        : resolveInside(rendererDir, name)
     if (!file) return new Response(null, { status: 403 })
     try {
       const response = await net.fetch(pathToFileURL(file).toString())
@@ -61,7 +66,37 @@ function handle<T>(channel: string, run: (...args: unknown[]) => Promise<T>): vo
 // Gravações em fila: duas chamadas seguidas nunca disputam o mesmo arquivo temporário.
 let writing: Promise<void> = Promise.resolve()
 
+/** Único acesso à rede do jogo, e só quando a pessoa cola um link. */
+async function downloadImage(link: string): Promise<Uint8Array> {
+  const url = imageUrlFromLink(link)
+  if (!url) throw new Error('Cole o link da página do jogador no eFHUB')
+  const response = await net.fetch(url, { redirect: 'error', credentials: 'omit', headers: { 'User-Agent': 'FuteCards' }, signal: AbortSignal.timeout(20_000) })
+    .catch(() => { throw new Error('Sem resposta do site. Confira a internet') })
+  if (!response.ok) throw new Error('O site não entregou essa imagem')
+  if (Number(response.headers.get('content-length')) > MAX_IMAGE_BYTES) throw new Error('Imagem grande demais')
+  return new Uint8Array(await response.arrayBuffer())
+}
+
+async function changeCardImage(id: unknown, change: unknown): Promise<CardImageResult> {
+  const { kind, link } = (change ?? {}) as { kind?: unknown; link?: unknown }
+  try {
+    if (kind === 'reset') await removeCardImage(imageDir(), id)
+    else if (kind === 'link' && typeof link === 'string') await saveCardImage(imageDir(), id, await downloadImage(link))
+    else if (kind === 'file') {
+      const { filePaths } = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'Imagens', extensions: ['png', 'jpg', 'jpeg', 'webp'] }] })
+      if (!filePaths[0]) return { ok: false, error: '' }
+      if ((await fs.stat(filePaths[0])).size > MAX_IMAGE_BYTES) throw new Error('Imagem grande demais')
+      await saveCardImage(imageDir(), id, await fs.readFile(filePaths[0]))
+    } else throw new Error('Pedido inválido')
+    return { ok: true, images: await listCardImages(imageDir()) }
+  } catch (error) {
+    return { ok: false, error: (error as Error).message }
+  }
+}
+
 function registerIpc(): void {
+  handle(CHANNELS.cardImages, () => listCardImages(imageDir()))
+  handle(CHANNELS.changeCardImage, changeCardImage)
   handle(CHANNELS.loadSave, () => loadSave(saveDir()))
   handle(CHANNELS.loadCatalog, () => loadLocalCatalog(packDir))
   handle(CHANNELS.writeSave, (state) => {

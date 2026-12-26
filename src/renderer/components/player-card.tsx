@@ -1,7 +1,7 @@
 import { memo, useState } from 'react'
 import { Star } from 'lucide-react'
 import { RARITIES, type Card, type Catalog, type Rarity } from '../../shared/types'
-import { packUrl } from '@/lib/game-context'
+import { customUrl, packUrl } from '@/lib/game-context'
 import { cn } from '@/lib/utils'
 
 export const RARITY_LABEL: Record<Rarity, string> = { bronze: 'Bronze', prata: 'Prata', ouro: 'Ouro', especial: 'Especial', lenda: 'Lenda', icone: 'Ícone' }
@@ -27,10 +27,20 @@ export const PlayerCard = memo(function PlayerCard({ card, catalog, large = fals
   const shield = catalog.shields[card.club]
   // O detalhe entre parênteses, como a fase da carreira, aparece no verso.
   const shortName = card.name.replace(/\s*\(.*\)$/, '')
+  const custom = catalog.custom?.[card.id]
   const word = WORD[card.rarity]
   const image = (file: string, name: string, extra: Record<string, unknown> = {}) => (
     <img className={name} src={packUrl(file)} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setFailed((f) => ({ ...f, [file]: true }))} {...extra} />
   )
+  if (custom && !failed[custom]) {
+    return (
+      <div className={cn('fc-card', className)} data-rarity={card.rarity} data-custom="">
+        <img className="base" src={customUrl(custom)} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setFailed((f) => ({ ...f, [custom]: true }))} />
+        <div className="ovr">{card.ovr}<small>{card.pos}</small></div>
+        <div className="name" style={{ fontSize: `${Math.max(6.6, Math.min(10.5, 140 / shortName.length))}cqw` }}>{shortName}</div>
+      </div>
+    )
+  }
   return (
     <div className={cn('fc-card', className)} data-rarity={card.rarity}>
       <div className="frame" />
@@ -41,6 +51,7 @@ export const PlayerCard = memo(function PlayerCard({ card, catalog, large = fals
         <div className="rays" />
         <div className="word" aria-hidden style={{ fontSize: `${Math.min(46, 150 / word.length)}cqw` }}>{word}</div>
         {portrait && image(portrait, 'portrait', action ? { 'data-paired': '' } : {})}
+        {action && !portrait && image(action, 'ghost')}
         {action && image(action, 'action', portrait ? {} : { 'data-solo': '' })}
         {!portrait && !action && <div className="initials" aria-hidden>{shortName.split(' ').map((w) => w[0]).slice(0, 2).join('')}</div>}
         <div className="floor" />

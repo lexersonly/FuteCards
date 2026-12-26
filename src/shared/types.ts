@@ -45,6 +45,8 @@ export interface Catalog {
   actionThumbs: Record<string, string>
   /** nome do clube -> caminho relativo */
   shields: Record<string, string>
+  /** Imagem escolhida pela pessoa; substitui a arte inteira da carta. */
+  custom?: Record<string, string>
   covers: ArtAsset[]
   banners: ArtAsset[]
 }
