@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
-import type { Rarity } from '../../shared/types'
+import { Coins, Layers, PackageOpen, Star } from 'lucide-react'
+import { RARITIES, type Rarity } from '../../shared/types'
 import { openPack, PACKS, type PackType, type PulledCard } from '../../game/packs/packs'
 import { Button } from '@/components/motion/button/base'
 import { Dialog } from '@/components/dialog'
@@ -39,13 +40,13 @@ export function PacksScreen() {
                 <h2 className="display-type absolute bottom-3 left-5 text-3xl">{pack.name}</h2>
               </div>
               <div className="flex flex-1 flex-col gap-4 p-5">
-                <p className="text-sm">{pack.size} cartas</p>
+                <p className="flex items-center gap-2 text-sm"><Layers size={16} /> {pack.size} cartas</p>
                 <dl className="space-y-1 text-sm">
                   {(Object.entries(pack.odds) as [Rarity, number][]).map(([r, odd]) => (
-                    <div key={r} className="flex justify-between text-muted-foreground"><dt>{RARITY_LABEL[r]}</dt><dd className="tabular-nums">{odd}%</dd></div>
+                    <div key={r} className="flex justify-between text-muted-foreground"><dt className="flex items-center gap-2"><Star size={13} className={RARITIES.indexOf(r) > 2 ? 'fill-current' : ''} /> {RARITY_LABEL[r]}</dt><dd className="tabular-nums">{odd}%</dd></div>
                   ))}
                 </dl>
-                <Button className="mt-auto w-full" disabled={state.coins < pack.price} onClick={() => buy(pack)}>Abrir por {coins(pack.price)}</Button>
+                <Button className="mt-auto w-full" disabled={state.coins < pack.price} onClick={() => buy(pack)}><Coins size={16} /> Abrir por {coins(pack.price)}</Button>
               </div>
             </article>
           )
@@ -62,7 +63,7 @@ export function PacksScreen() {
                 </motion.div>
               ))}
             </div>
-            <Button size="lg" onClick={() => setPulls(null)}>Guardar no álbum</Button>
+            <Button size="lg" onClick={() => setPulls(null)}><PackageOpen size={18} /> Guardar no álbum</Button>
           </div>
         </Dialog>
       )}
