@@ -16,6 +16,8 @@ export const catalogSchema = z.object({
   })).min(22),
   clubs: z.array(z.object({ id: z.string(), name: z.string(), short: z.string(), colors, strength: stat })).min(2),
   photos: files, thumbs: files, shields: files,
+  // Pacotes preparados antes da carta em duas camadas não têm esses campos.
+  actions: files.default({}), actionThumbs: files.default({}),
   covers: z.array(art), banners: z.array(art),
 })
 

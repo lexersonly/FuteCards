@@ -157,22 +157,37 @@
   letter-spacing: -0.02em;
 }
 
-/* Carta 12:17; toda medida interna usa cqw para manter o desenho em qualquer tamanho. */
-.fc-card { container-type: inline-size; position: relative; aspect-ratio: 12 / 17; overflow: hidden; border-radius: 5%; background: #1b1b1b; isolation: isolate; }
-.fc-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); pointer-events: none; z-index: 5; }
-.fc-card[data-rarity="lenda"]::after { box-shadow: inset 0 0 0 2px #fff; }
-.fc-card[data-rarity="icone"]::after { box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 5px rgb(0 0 0 / .55), inset 0 0 0 6px rgb(255 255 255 / .8); }
-.fc-card .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.fc-card .photo { position: absolute; left: 4%; right: 4%; bottom: 17%; width: 92%; height: 74%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 1.5cqw 2.5cqw rgb(0 0 0 / .55)); }
-.fc-card .shade { position: absolute; inset: 0; background: linear-gradient(to top, #000 0, rgb(0 0 0 / .88) 17%, transparent 42%), linear-gradient(100deg, rgb(0 0 0 / .62), transparent 38%); }
-.fc-card .shade-back { background: linear-gradient(100deg, rgb(0 0 0 / .55), transparent 40%); }
-.fc-card .ovr { position: absolute; top: 4cqw; left: 6cqw; font-size: 21cqw; line-height: .95; font-weight: 800; font-stretch: 75%; color: #fff; text-shadow: 0 0 3cqw rgb(0 0 0 / .6); }
-.fc-card .ovr small { display: block; font-size: 8.5cqw; font-weight: 700; font-stretch: 100%; }
-.fc-card .crest { position: absolute; top: 6cqw; right: 6cqw; width: 17cqw; height: 19cqw; object-fit: contain; }
-.fc-card .crest-text { position: absolute; top: 6cqw; right: 6cqw; font-size: 7.5cqw; font-weight: 800; padding: 1.5cqw 2.5cqw; border-radius: 1.5cqw; background: #fff; color: #000; }
-.fc-card .name { position: absolute; left: 5cqw; right: 5cqw; bottom: 9.5cqw; text-align: center; font-weight: 800; font-stretch: 88%; line-height: 1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 1cqw; }
-.fc-card .rarity { position: absolute; left: 0; right: 0; bottom: 3.6cqw; text-align: center; font-size: 5cqw; line-height: 1; font-weight: 600; color: #cfcfcf; }
-.fc-card .initials { position: absolute; inset: 18% 0 24%; display: grid; place-items: center; font-size: 42cqw; font-weight: 800; font-stretch: 75%; color: rgb(255 255 255 / .2); }
+/* Carta 12:17. Medidas em cqw para o desenho ser igual em qualquer tamanho. */
+.fc-card { container-type: inline-size; position: relative; aspect-ratio: 12 / 17; isolation: isolate; --m1: #6b4a2c; --m2: #d9a877; --m3: #2e1d10; --glow: #7dd3fc; }
+.fc-card[data-rarity="bronze"] { --m1: #6f4526; --m2: #d79a68; --m3: #2b180b; --glow: #fdba74; }
+.fc-card[data-rarity="prata"] { --m1: #6d747c; --m2: #eef2f6; --m3: #24282d; --glow: #e2e8f0; }
+.fc-card[data-rarity="ouro"] { --m1: #8a651a; --m2: #ffe39a; --m3: #33230a; --glow: #fde047; }
+.fc-card[data-rarity="especial"] { --m1: #1f6f5c; --m2: #9df5d6; --m3: #062a22; --glow: #34d399; }
+.fc-card[data-rarity="lenda"] { --m1: #7a5330; --m2: #f3c793; --m3: #26170b; --glow: #67e8f9; }
+.fc-card[data-rarity="icone"] { --m1: #8d8d8d; --m2: #fff; --m3: #141414; --glow: #f0abfc; }
+
+/* Moldura: chapa metálica com cantos chanfrados, filete escuro e cantoneiras. */
+.fc-card .frame { position: absolute; inset: 0; clip-path: polygon(6cqw 0, 94cqw 0, 100% 6cqw, 100% calc(100% - 6cqw), 94cqw 100%, 6cqw 100%, 0 calc(100% - 6cqw), 0 6cqw); background: linear-gradient(135deg, var(--m2), var(--m1) 18%, var(--m3) 34%, var(--m1) 50%, var(--m2) 63%, var(--m1) 76%, var(--m3)); }
+.fc-card .frame::after { content: ""; position: absolute; inset: 1.1cqw; clip-path: inherit; background: linear-gradient(160deg, var(--m3), var(--m1) 45%, var(--m3)); }
+.fc-card .window { position: absolute; inset: 3.4cqw; overflow: hidden; background: #0b0b0b; clip-path: polygon(5cqw 0, calc(100% - 5cqw) 0, 100% 5cqw, 100% calc(100% - 5cqw), calc(100% - 5cqw) 100%, 5cqw 100%, 0 calc(100% - 5cqw), 0 5cqw); }
+.fc-card .window > * { position: absolute; }
+.fc-card .art { inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.35) contrast(1.12); }
+.fc-card .rays { inset: 0; background: radial-gradient(circle at 60% 32%, color-mix(in srgb, var(--glow) 70%, transparent), transparent 52%), repeating-conic-gradient(from 8deg at 58% 38%, rgb(255 255 255 / .16) 0 4deg, transparent 4deg 13deg); mix-blend-mode: screen; }
+.fc-card .word { left: -2%; right: -2%; top: 3%; text-align: center; white-space: nowrap; font-size: 31cqw; line-height: .9; font-weight: 900; font-stretch: 75%; letter-spacing: -.02em; background: linear-gradient(#fffbe6, var(--glow) 55%, var(--m1)); background-clip: text; color: transparent; filter: drop-shadow(0 .8cqw 0 rgb(0 0 0 / .55)); opacity: .92; }
+.fc-card .portrait { left: 2%; width: 96%; bottom: 14%; height: 83%; object-fit: contain; object-position: 45% bottom; filter: contrast(1.08) saturate(1.1) drop-shadow(0 0 3cqw rgb(0 0 0 / .6)); }
+.fc-card .portrait[data-paired] { left: -14%; width: 112%; bottom: 20%; height: 78%; mask-image: linear-gradient(#000 58%, transparent 98%); }
+.fc-card .action { right: -1%; bottom: 13%; width: 76%; height: 57%; object-fit: contain; object-position: right bottom; filter: contrast(1.08) saturate(1.15) drop-shadow(0 0 1.2cqw rgb(0 0 0 / .95)) drop-shadow(0 0 3.4cqw var(--glow)); }
+.fc-card .action[data-solo] { left: 3%; width: 94%; height: 80%; object-position: center bottom; }
+.fc-card .floor { inset: 48% 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--m3) 55%, #000) 72%); }
+.fc-card .initials { inset: 26% 0 30%; display: grid; place-items: center; font-size: 46cqw; font-weight: 900; font-stretch: 75%; color: rgb(255 255 255 / .3); }
+.fc-card .crest { top: 4cqw; left: 4cqw; width: 19cqw; height: 21cqw; object-fit: contain; filter: drop-shadow(0 .6cqw 1cqw rgb(0 0 0 / .7)); }
+.fc-card .crest-text { top: 5cqw; left: 5cqw; font-size: 7cqw; font-weight: 800; padding: 1.4cqw 2.4cqw; border-radius: 1.4cqw; background: #fff; color: #000; }
+.fc-card .ovr { left: 4cqw; top: 27cqw; width: 19cqw; text-align: center; font-size: 17cqw; line-height: .88; font-weight: 900; font-stretch: 75%; color: #fff; text-shadow: 0 0 1cqw #000, 0 .6cqw 2cqw #000; }
+.fc-card .ovr small { display: block; margin-top: 1cqw; font-size: 7.5cqw; line-height: 1; font-weight: 800; font-stretch: 100%; }
+.fc-card .name { left: 3cqw; right: 3cqw; bottom: 13cqw; text-align: center; font-weight: 900; font-stretch: 85%; line-height: 1.05; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 .5cqw 1.5cqw #000; }
+/* Plaqueta das estrelas, presa na moldura. */
+.fc-card .plate { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: 58cqw; height: 13.5cqw; display: flex; align-items: center; justify-content: center; gap: .9cqw; clip-path: polygon(8cqw 0, calc(100% - 8cqw) 0, 100% 100%, 0 100%); background: linear-gradient(var(--m2), var(--m1) 16%, var(--m3) 60%); color: #ffd84a; }
+.fc-card .plate svg { width: 6.4cqw; height: 6.4cqw; fill: currentColor; stroke: #6b3f00; stroke-width: 1.5; }
 
 .pitch { container-type: size; position: relative; overflow: hidden; border-radius: 12px; background: repeating-linear-gradient(90deg, #171717 0 10%, #1b1b1b 10% 20%); }
 .pitch > .token { position: absolute; left: 0; top: 0; transform: translate(calc(var(--x) * 100cqw - 50%), calc(var(--y) * 100cqh - 50%)); transition: transform var(--move, 500ms) linear; will-change: transform; }

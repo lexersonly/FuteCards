@@ -6,6 +6,7 @@ Tudo em `local-assets/` fica fora do Git. Coloque os arquivos em `local-assets/o
 | --- | --- |
 | `roster.json` | `{ "cards": [...], "clubs": [...] }`, no formato de `Card` e `Club` em `src/shared/types.ts` |
 | `players/<id da carta>.webp` | jogador recortado, com fundo transparente |
+| `actions/<id da carta>.webp` | opcional: jogador em jogo, de corpo inteiro, na frente do retrato |
 | `shields/<clube>.png` | nome do clube sem acento e com hífen, como `sao-paulo.png` |
 | `covers/*.webp` | fundos de carta, proporção 12:17 |
 | `banners/*.webp` | banners do clube, proporção 16:9 |

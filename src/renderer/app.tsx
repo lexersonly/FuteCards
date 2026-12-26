@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Home, Images, Package, Play, Shield, Users } from 'lucide-react'
+import { Coins, Home, Images, Package, Play, Shield, Users } from 'lucide-react'
 import { createDemoCatalog } from '../game/collection/demo'
 import type { Catalog } from '../shared/types'
 import type { GameState } from '../shared/save-schema'
@@ -99,7 +99,7 @@ export function App() {
             </button>
           ))}
           <div className="mt-auto px-3 text-center xl:text-left">
-            <p className="text-xs text-muted-foreground">Moedas</p>
+            <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground xl:justify-start"><Coins size={14} /> Moedas</p>
             <p data-testid="coins" className="font-bold tabular-nums xl:text-xl"><AnimatedNumber value={value.state.coins} duration={0.6} startOnView={false} format={(n) => Math.round(n).toLocaleString('pt-BR')} /></p>
           </div>
         </nav>

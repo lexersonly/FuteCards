@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react'
+import { Lock, Search } from 'lucide-react'
 import { RARITIES, type Card, type Rarity } from '../../shared/types'
 import { CardViewer } from '@/components/card-viewer'
 import { PlayerCard, RARITY_LABEL } from '@/components/player-card'
@@ -25,7 +26,10 @@ export function CollectionScreen() {
           <h1 className="display-type text-3xl">Álbum</h1>
           <p className="mt-1 text-muted-foreground tabular-nums">{total} de {catalog.cards.length} cartas</p>
         </div>
-        <input type="search" aria-label="Buscar jogador ou clube" placeholder="Buscar jogador ou clube" value={query} onChange={(e) => setQuery(e.target.value)} className="h-10 w-64 rounded-full border bg-card px-4 text-sm" />
+        <div className="relative">
+          <Search size={16} aria-hidden className="absolute left-4 top-3 text-muted-foreground" />
+          <input type="search" aria-label="Buscar jogador ou clube" placeholder="Buscar jogador ou clube" value={query} onChange={(e) => setQuery(e.target.value)} className="h-10 w-64 rounded-full border bg-card pl-10 pr-4 text-sm" />
+        </div>
       </header>
       <Tabs value={rarity} onValueChange={setRarity} className="mb-6">
         <TabsList>
@@ -41,9 +45,10 @@ export function CollectionScreen() {
             type="button"
             aria-label={`Ver ${card.name}${state.owned[card.id] ? '' : ', não obtida'}`}
             onClick={() => setOpen(card)}
-            className={cn('rounded-[5%] transition-[transform,opacity] [content-visibility:auto] [contain-intrinsic-size:auto_15rem] hover:-translate-y-1', !state.owned[card.id] && 'opacity-50 grayscale hover:opacity-80')}
+            className={cn('relative rounded-[5%] transition-[transform,opacity] [content-visibility:auto] [contain-intrinsic-size:auto_15rem] hover:-translate-y-1', !state.owned[card.id] && 'opacity-50 grayscale hover:opacity-80')}
           >
             <PlayerCard card={card} catalog={catalog} />
+            {!state.owned[card.id] && <Lock aria-hidden size={22} className="absolute right-4 top-4 drop-shadow-[0_0_4px_#000]" />}
           </button>
         ))}
       </div>

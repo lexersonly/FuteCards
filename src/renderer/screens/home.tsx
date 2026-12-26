@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Play } from 'lucide-react'
+import { Goal, Handshake, ShieldAlert, Star, ThumbsDown, Trophy, Play } from 'lucide-react'
 import type { Card } from '../../shared/types'
 import { teamOverall } from '../../game/collection/formations'
 import { Button } from '@/components/motion/button/base'
@@ -30,8 +30,12 @@ export function HomeScreen() {
         </div>
       </section>
       <section className="p-8 pt-4">
-        <p className="mb-6 text-muted-foreground tabular-nums">{wins} vitórias, {draws} empates, {losses} derrotas. {goalsFor} gols feitos e {goalsAgainst} sofridos.</p>
-        <h2 className="mb-3 text-lg font-bold">Destaques do time</h2>
+        <dl className="mb-6 flex flex-wrap gap-x-8 gap-y-2 text-sm">
+          {([[Trophy, 'Vitórias', wins], [Handshake, 'Empates', draws], [ThumbsDown, 'Derrotas', losses], [Goal, 'Gols feitos', goalsFor], [ShieldAlert, 'Gols sofridos', goalsAgainst]] as const).map(([Icon, label, value]) => (
+            <div key={label} className="flex items-center gap-2"><Icon size={17} aria-hidden /><dt className="text-muted-foreground">{label}</dt><dd className="font-bold tabular-nums">{value}</dd></div>
+          ))}
+        </dl>
+        <h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><Star size={18} /> Destaques do time</h2>
         <div className="grid grid-cols-6 gap-4">
           {best.map((card) => (
             <button key={card.id} type="button" aria-label={`Ver ${card.name}`} onClick={() => setOpen(card)} className="rounded-[5%] transition-transform hover:-translate-y-1">

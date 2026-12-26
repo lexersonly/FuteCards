@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
-import { FastForward, Pause, Play, Repeat2 } from 'lucide-react'
+import { ArrowLeftRight, ChartPie, CircleDot, Coins, FastForward, Flag, Goal, LogOut, Pause, Play, Repeat2, Target, TriangleAlert, Trophy, type LucideIcon } from 'lucide-react'
 import type { Club } from '../../shared/types'
 import { FORMATIONS } from '../../game/collection/formations'
 import { applyMatchResult, forfeitMatch, matchReward } from '../../game/economy/rewards'
@@ -8,6 +8,7 @@ import { rivalTeam, teamFromCards } from '../../game/match/from-cards'
 import { ORDERS, type MatchEvent, type MatchState, type Order, type Point, type Side } from '../../game/match/types'
 import { Button } from '@/components/motion/button/base'
 import { Dialog } from '@/components/dialog'
+import { EVENT_ICON, ORDER_ICON } from '@/lib/icons'
 import { packUrl, useGame } from '@/lib/game-context'
 import { cn } from '@/lib/utils'
 import { PitchLines } from './squad'
@@ -101,7 +102,7 @@ function LiveMatch({ match, onExit }: { match: MatchState; onExit: () => void })
           <p className="mr-auto truncate text-lg font-bold">{away.name}</p>
           <Button variant="secondary" size="icon" aria-label={paused ? 'Continuar' : 'Pausar'} onClick={() => setPaused((p) => !p)}>{paused ? <Play size={15} /> : <Pause size={15} />}</Button>
           <Button variant="secondary" size="sm" aria-label={`Velocidade ${speed}x`} onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}><FastForward size={14} /> {speed}x</Button>
-          <Button variant="ghost" size="sm" onClick={() => setLeaving(true)}>Sair</Button>
+          <Button variant="ghost" size="sm" onClick={() => setLeaving(true)}><LogOut size={14} /> Sair</Button>
         </div>
       </header>
 
@@ -128,9 +129,12 @@ function LiveMatch({ match, onExit }: { match: MatchState; onExit: () => void })
         <aside className="flex min-h-0 flex-col border-l">
           <Stats match={match} />
           <ol className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4 text-sm">
-            {feed.map((e, i) => (
-              <li key={feed.length - i} className={cn('flex gap-2 text-muted-foreground', HEADLINE[e.type] && 'font-semibold text-foreground')}><span className="w-7 shrink-0 tabular-nums">{e.minute}'</span>{e.text}</li>
-            ))}
+            {feed.map((e, i) => {
+              const Icon = EVENT_ICON[e.type] ?? CircleDot
+              return (
+              <li key={feed.length - i} className={cn('flex gap-2 text-muted-foreground', HEADLINE[e.type] && 'font-semibold text-foreground')}><span className="w-7 shrink-0 tabular-nums">{e.minute}'</span><Icon size={16} className={cn('mt-0.5 shrink-0', e.type === 'yellow' && 'fill-yellow-400 text-yellow-400', e.type === 'red' && 'fill-red-500 text-red-500')} />{e.text}</li>
+              )
+            })}
           </ol>
         </aside>
       </div>
@@ -138,7 +142,8 @@ function LiveMatch({ match, onExit }: { match: MatchState; onExit: () => void })
       <footer className="flex flex-wrap items-center gap-2 border-t px-4 py-3" aria-label="Ordens do técnico">
         {ORDERS.map((order) => {
           const active = home.orders.includes(order)
-          return <Button key={order} size="sm" variant={active ? 'primary' : 'secondary'} aria-pressed={active} disabled={over} onClick={() => { toggleOrder(match, 0, order); redraw() }}>{ORDER_LABEL[order]}</Button>
+          const Icon = ORDER_ICON[order]
+          return <Button key={order} size="sm" variant={active ? 'primary' : 'secondary'} aria-pressed={active} disabled={over} onClick={() => { toggleOrder(match, 0, order); redraw() }}><Icon size={15} /> {ORDER_LABEL[order]}</Button>
         })}
         <label className="ml-auto text-sm text-muted-foreground">Formação{' '}
           <select value={home.formation} disabled={over} onChange={(e) => { changeFormation(match, 0, e.target.value); redraw() }} className="ml-1 h-8 rounded-full border bg-card px-3 text-foreground">
@@ -164,10 +169,11 @@ function LiveMatch({ match, onExit }: { match: MatchState; onExit: () => void })
       {over && (
         <Dialog label="Fim de jogo" onClose={onExit}>
           <div className="w-[26rem] rounded-2xl border bg-card p-8 text-center">
+            <Trophy size={36} className="mx-auto mb-3" />
             <p className="text-muted-foreground">{home.score > away.score ? 'Vitória' : home.score === away.score ? 'Empate' : 'Derrota'}</p>
             <p className="display-type my-2 text-6xl tabular-nums">{home.score} x {away.score}</p>
             <p>{home.name} e {away.name}</p>
-            <p className="mt-6 text-lg font-bold">+{matchReward(home.score, away.score)} moedas</p>
+            <p className="mt-6 flex items-center justify-center gap-2 text-lg font-bold"><Coins size={20} /> +{matchReward(home.score, away.score)} moedas</p>
             <Button size="lg" className="mt-6 w-full" onClick={onExit}>Continuar</Button>
           </div>
         </Dialog>
@@ -180,13 +186,13 @@ function Stats({ match }: { match: MatchState }) {
   const [a, b] = match.teams
   const total = a.stats.possession + b.stats.possession || 1
   const share = Math.round((a.stats.possession / total) * 100)
-  const rows: [string, string | number, string | number][] = [
-    ['Posse', `${share}%`, `${100 - share}%`], ['Finalizações', a.stats.shots, b.stats.shots], ['No gol', a.stats.onTarget, b.stats.onTarget],
-    ['Escanteios', a.stats.corners, b.stats.corners], ['Impedimentos', a.stats.offsides, b.stats.offsides], ['Faltas', a.stats.fouls, b.stats.fouls],
+  const rows: [string, string | number, string | number, LucideIcon][] = [
+    ['Posse', `${share}%`, `${100 - share}%`, ChartPie], ['Finalizações', a.stats.shots, b.stats.shots, Target], ['No gol', a.stats.onTarget, b.stats.onTarget, Goal],
+    ['Escanteios', a.stats.corners, b.stats.corners, Flag], ['Impedimentos', a.stats.offsides, b.stats.offsides, ArrowLeftRight], ['Faltas', a.stats.fouls, b.stats.fouls, TriangleAlert],
   ]
   return (
     <table className="m-4 text-sm tabular-nums">
-      <tbody>{rows.map(([label, x, y]) => <tr key={label}><td className="w-10 py-0.5 font-bold">{x}</td><th scope="row" className="text-center font-normal text-muted-foreground">{label}</th><td className="w-10 text-right font-bold">{y}</td></tr>)}</tbody>
+      <tbody>{rows.map(([label, x, y, Icon]) => <tr key={label}><td className="w-10 py-0.5 font-bold">{x}</td><th scope="row" className="text-center font-normal text-muted-foreground"><Icon size={14} className="mr-1.5 inline align-[-2px]" />{label}</th><td className="w-10 text-right font-bold">{y}</td></tr>)}</tbody>
     </table>
   )
 }

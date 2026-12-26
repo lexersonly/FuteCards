@@ -6,6 +6,7 @@ import { Button } from './motion/button/base'
 import { TiltCard } from './motion/tilt-card'
 import { Dialog } from './dialog'
 import { PlayerCard, RARITY_LABEL } from './player-card'
+import { ATTR_ICON } from '@/lib/icons'
 import { useGame } from '@/lib/game-context'
 
 const ATTRS = [['rit', 'Ritmo'], ['chu', 'Chute'], ['pas', 'Passe'], ['dri', 'Drible'], ['def', 'Defesa'], ['fis', 'Físico']] as const
@@ -28,13 +29,16 @@ export function CardViewer({ card, onClose }: { card: Card; onClose: () => void 
                   <p className="mt-1 text-muted-foreground">{card.club}, {card.era === 'atual' ? 'elenco atual' : card.era === 'demo' ? 'elenco fictício' : card.era}</p>
                 </div>
                 <dl className="space-y-3">
-                  {ATTRS.map(([key, label]) => (
-                    <div key={key} className="grid grid-cols-[4.5rem_1fr_2rem] items-center gap-3">
-                      <dt className="text-sm text-muted-foreground">{label}</dt>
+                  {ATTRS.map(([key, label]) => {
+                    const Icon = ATTR_ICON[key]
+                    return (
+                    <div key={key} className="grid grid-cols-[6rem_1fr_2rem] items-center gap-3">
+                      <dt className="flex items-center gap-2 text-sm text-muted-foreground"><Icon size={16} /> {label}</dt>
                       <dd className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-foreground" style={{ width: `${card.attrs[key]}%` }} /></dd>
                       <span className="text-right font-bold tabular-nums">{card.attrs[key]}</span>
                     </div>
-                  ))}
+                    )
+                  })}
                 </dl>
                 <p className="text-sm text-muted-foreground">{RARITY_LABEL[card.rarity]}. {copies ? `Você tem ${copies}.` : 'Ainda não está no seu álbum.'}</p>
               </div>
