@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noUncheckedIndexedAccess": true, "lib": ["ES2023", "DOM"] },
+  "include": ["src/game", "src/shared", "src/storage", "src/main", "src/preload", "tests"]
+}
