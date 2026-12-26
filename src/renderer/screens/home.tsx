@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Goal, Handshake, ShieldAlert, Star, ThumbsDown, Trophy, Play } from 'lucide-react'
+import { Goal, Handshake, Newspaper, ShieldAlert, Star, ThumbsDown, Trophy, Play } from 'lucide-react'
 import type { Card } from '../../shared/types'
 import { teamOverall } from '../../game/collection/formations'
 import { Button } from '@/components/motion/button/base'
@@ -35,6 +35,9 @@ export function HomeScreen() {
             <div key={label} className="flex items-center gap-2"><Icon size={17} aria-hidden /><dt className="text-muted-foreground">{label}</dt><dd className="font-bold tabular-nums">{value}</dd></div>
           ))}
         </dl>
+        {state.world.news[0] && (
+          <button type="button" onClick={() => goTo('market')} className="mb-6 flex w-full items-center gap-3 rounded-xl border bg-card px-4 py-3 text-left text-sm hover:bg-muted"><Newspaper size={17} className="shrink-0" /> <span className="min-w-0 flex-1 truncate">{state.world.news[0]}</span><span className="font-semibold">Ver mercado</span></button>
+        )}
         <h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><Star size={18} /> Destaques do time</h2>
         <div className="grid grid-cols-6 gap-4">
           {best.map((card) => (

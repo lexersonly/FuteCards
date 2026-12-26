@@ -27,3 +27,10 @@ export function weighted<T>(rng: Rng, items: readonly T[], weight: (item: T) => 
   }
   return pick(rng, items)
 }
+
+/** Semente estável a partir de textos e números (FNV-1a). */
+export function seedOf(...parts: (string | number)[]): number {
+  let h = 0x811c9dc5
+  for (const ch of parts.join('|')) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193)
+  return h | 0
+}

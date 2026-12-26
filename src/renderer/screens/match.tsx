@@ -23,7 +23,7 @@ export function MatchScreen({ onPlaying }: { onPlaying: (playing: boolean) => vo
   return (
     <div className="p-8">
       <h1 className="display-type text-3xl">Amistoso</h1>
-      <p className="mt-1 text-muted-foreground">Escolha o adversário. Vitória paga {matchReward(1, 0) - 40} moedas, mais 40 por gol.</p>
+      <p className="mt-1 text-muted-foreground">Escolha o adversário. Vitória paga {matchReward(1, 0) - 60} moedas, mais 60 por gol.</p>
       <fieldset className="mt-5 flex flex-wrap items-center gap-2">
         <legend className="sr-only">Como assistir</legend>
         {(Object.keys(MODES) as Mode[]).map((m) => (

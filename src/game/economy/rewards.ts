@@ -3,8 +3,8 @@ import type { GameState } from '../../shared/save-schema'
 export const STARTING_COINS = 2500
 
 export function matchReward(goalsFor: number, goalsAgainst: number): number {
-  const base = goalsFor > goalsAgainst ? 600 : goalsFor === goalsAgainst ? 300 : 150
-  return base + Math.min(goalsFor, 5) * 40
+  const base = goalsFor > goalsAgainst ? 900 : goalsFor === goalsAgainst ? 450 : 250
+  return base + Math.min(goalsFor, 5) * 60
 }
 
 /** Idempotente por partida: chamar de novo com o mesmo id não paga outra vez. */
