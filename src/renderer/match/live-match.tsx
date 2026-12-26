@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { CircleDot, Coins, FastForward, LogOut, MonitorPlay, Pause, Play, Repeat2, SkipForward, Trophy } from 'lucide-react'
 import { FORMATIONS } from '../../game/collection/formations'
 import { applyMatchResult, forfeitMatch, matchReward } from '../../game/economy/rewards'
+import { advanceDay } from '../../game/market/world'
+import type { GameState } from '../../shared/save-schema'
 import { changeFormation, skipPause } from '../../game/match/engine'
 import type { EventType, MatchEvent, MatchState } from '../../game/match/types'
 import { Dialog } from '@/components/dialog'
@@ -25,7 +27,12 @@ const hudOf = (f: Frame, replay: boolean): Hud => ({ minute: f.minute, half: f.h
 const sameHud = (a: Hud, b: Hud): boolean => a.minute === b.minute && a.half === b.half && a.score[0] === b.score[0] && a.score[1] === b.score[1] && a.replay === b.replay && !a.review === !b.review && a.restart === b.restart && a.celebrating === b.celebrating
 
 export function LiveMatch({ match, initialMode, onExit }: { match: MatchState; initialMode: Mode; onExit: () => void }) {
-  const { update } = useGame()
+  const { update, catalog } = useGame()
+  // O mercado só anda se o resultado contou, senão a mesma partida viraria duas rodadas.
+  const endRound = useCallback((result: (s: GameState) => GameState): void => update((s) => {
+    const next = result(s)
+    return next === s ? s : advanceDay(next, catalog)
+  }), [update, catalog])
   const [, redraw] = useReducer((n: number) => n + 1, 0)
   const [feed, setFeed] = useState<MatchEvent[]>([])
   const [caption, setCaption] = useState<MatchEvent | null>(null)
@@ -54,10 +61,10 @@ export function LiveMatch({ match, initialMode, onExit }: { match: MatchState; i
     if (event.type === 'kickoff' || event.type === 'var-annulled' || event.type === 'var-check') setGoal(null)
     if (event.type === 'halftime') { setPaused(true); setHalftime(true) }
     if (event.type === 'fulltime') {
-      update((s) => applyMatchResult(s, match.id, match.teams[0].score, match.teams[1].score))
+      endRound((s) => applyMatchResult(s, match.id, match.teams[0].score, match.teams[1].score))
       setOver(true)
     }
-  }, [match, update])
+  }, [match, endRound])
   const [director] = useState(() => new Director(match))
 
   useEffect(() => {
@@ -159,7 +166,7 @@ export function LiveMatch({ match, initialMode, onExit }: { match: MatchState; i
             <h2 className="text-xl font-bold">Sair da partida?</h2>
             <p className="mt-2 text-sm text-muted-foreground">Conta como derrota por 3 a 0 e não paga moedas.</p>
             <div className="mt-6 flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => { update((s) => forfeitMatch(s, match.id)); onExit() }}>Sair e perder</Button>
+              <Button variant="ghost" onClick={() => { endRound((s) => forfeitMatch(s, match.id)); onExit() }}>Sair e perder</Button>
               <Button onClick={() => setLeaving(false)}>Continuar jogando</Button>
             </div>
           </div>

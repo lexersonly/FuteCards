@@ -18,7 +18,7 @@ export function Onboarding({ catalog, mismatch, onStart }: { catalog: Catalog; m
   const start = (): void => {
     if (!club || !finalName) return
     const short = custom ? finalName.replace(/\s/g, '').slice(0, 3).toUpperCase() : club.short
-    onStart(createGame(catalog, { name: finalName, short, colors: club.colors, custom }, custom ? 'zero' : mode))
+    onStart(createGame(catalog, { name: finalName, short, colors: club.colors, custom }, custom ? 'zero' : mode, crypto.getRandomValues(new Int32Array(1))[0]!))
   }
 
   return (

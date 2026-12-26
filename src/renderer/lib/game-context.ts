@@ -3,7 +3,7 @@ import type { Card, Catalog } from '../../shared/types'
 import type { CardImages } from '../../shared/api'
 import type { GameState } from '../../shared/save-schema'
 
-export type Screen = 'home' | 'squad' | 'match' | 'packs' | 'collection' | 'club'
+export type Screen = 'home' | 'squad' | 'match' | 'market' | 'packs' | 'collection' | 'club'
 
 export interface GameContextValue {
   catalog: Catalog

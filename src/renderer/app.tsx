@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Coins, Home, Images, Package, Play, Shield, Users } from 'lucide-react'
+import { ArrowRightLeft, Coins, Home, Images, Package, Play, Shield, Users } from 'lucide-react'
 import { createDemoCatalog } from '../game/collection/demo'
+import { withWorld } from '../game/career/new-game'
+import { applyWorld } from '../game/market/world'
 import type { Catalog } from '../shared/types'
 import type { GameState } from '../shared/save-schema'
 import { AnimatedNumber } from './components/motion/animated-number'
@@ -10,6 +12,7 @@ import { cn } from './lib/utils'
 import { ClubScreen } from './screens/club'
 import { CollectionScreen } from './screens/collection'
 import { HomeScreen } from './screens/home'
+import { MarketScreen } from './screens/market'
 import { MatchScreen } from './screens/match'
 import { Onboarding } from './screens/onboarding'
 import { PacksScreen } from './screens/packs'
@@ -19,11 +22,12 @@ const NAV: { id: Screen; label: string; Icon: typeof Home }[] = [
   { id: 'home', label: 'Início', Icon: Home },
   { id: 'match', label: 'Jogar', Icon: Play },
   { id: 'squad', label: 'Elenco', Icon: Users },
+  { id: 'market', label: 'Mercado', Icon: ArrowRightLeft },
   { id: 'packs', label: 'Pacotes', Icon: Package },
   { id: 'collection', label: 'Álbum', Icon: Images },
   { id: 'club', label: 'Clube', Icon: Shield },
 ]
-const SCREENS = { home: HomeScreen, match: MatchScreen, squad: SquadScreen, packs: PacksScreen, collection: CollectionScreen, club: ClubScreen }
+const SCREENS = { home: HomeScreen, match: MatchScreen, squad: SquadScreen, market: MarketScreen, packs: PacksScreen, collection: CollectionScreen, club: ClubScreen }
 
 /** Cartas do save que não existem no catálogo atual tornariam o elenco injogável. */
 const fits = (state: GameState, catalog: Catalog): boolean => {
@@ -32,7 +36,8 @@ const fits = (state: GameState, catalog: Catalog): boolean => {
 }
 
 export function App() {
-  const [catalog, setCatalog] = useState<Catalog | null>(null)
+  /** Como veio do pacote, com cada jogador no clube original. */
+  const [original, setCatalog] = useState<Catalog | null>(null)
   const [state, setState] = useState<GameState | null>(null)
   const [screen, setScreen] = useState<Screen>('home')
   const [playing, setPlaying] = useState(false)
@@ -52,7 +57,7 @@ export function App() {
       if (!active) return
       if (save?.state && fits(save.state, loaded)) {
         saved.current = save.state
-        setState(save.state)
+        setState(withWorld(save.state, loaded, crypto.getRandomValues(new Int32Array(1))[0]!))
       } else if (save?.state) setMismatch(true)
       if (save?.source === 'backup') notify('Seu save estava com problema. Recuperei a última cópia boa.', 'warning')
       else if (save?.quarantined) notify('O save não pôde ser lido e foi guardado à parte.', 'error')
@@ -71,6 +76,8 @@ export function App() {
 
   const setCardImages = useCallback<GameContextValue['setCardImages']>((custom) => setCatalog((current) => current && { ...current, custom }), [])
 
+  const clubs = state?.world.clubs
+  const catalog = useMemo(() => original && (clubs ? applyWorld(original, clubs) : original), [original, clubs])
   const cardById = useMemo(() => new Map(catalog?.cards.map((c) => [c.id, c])), [catalog])
   const value = useMemo(
     () => (catalog && state ? { catalog, cardById, state, update, notify, setCardImages, goTo: setScreen } : null),
@@ -78,7 +85,7 @@ export function App() {
   )
 
   if (!catalog) return <p className="grid h-full place-items-center text-muted-foreground">Carregando...</p>
-  const toaster = <AnimatedToastStack toasts={toasts} onDismiss={dismissToast} fixed position="top-right" labels={{ dismiss: 'Fechar aviso', region: 'Avisos' }} />
+  const toaster = <AnimatedToastStack toasts={toasts} onDismiss={dismissToast} fixed position="top-center" labels={{ dismiss: 'Fechar aviso', region: 'Avisos' }} />
   if (!value) return <><Onboarding catalog={catalog} mismatch={mismatch} onStart={setState} />{toaster}</>
 
   const Current: React.ComponentType<{ onPlaying: (playing: boolean) => void }> = SCREENS[screen]

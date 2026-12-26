@@ -7,7 +7,7 @@ import { createGame } from '../src/game/career/new-game'
 import { BACKUP_FILE, decode, loadSave, MAIN_FILE, writeSave } from '../src/storage/save-store'
 
 const catalog = createDemoCatalog()
-const game = createGame(catalog, { ...catalog.clubs[0]!, custom: false }, 'base')
+const game = createGame(catalog, { ...catalog.clubs[0]!, custom: false }, 'base', 7)
 let dir = ''
 beforeEach(async () => { dir = await fs.mkdtemp(path.join(os.tmpdir(), 'futecards-test-')) })
 afterEach(() => fs.rm(dir, { recursive: true, force: true }))
