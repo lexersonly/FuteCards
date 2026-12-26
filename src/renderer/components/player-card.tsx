@@ -51,6 +51,7 @@ export const PlayerCard = memo(function PlayerCard({ card, catalog, large = fals
         <div className="rays" />
         <div className="word" aria-hidden style={{ fontSize: `${Math.min(46, 150 / word.length)}cqw` }}>{word}</div>
         {portrait && image(portrait, 'portrait', action ? { 'data-paired': '' } : {})}
+        {action && !portrait && image(action, 'ghost')}
         {action && image(action, 'action', portrait ? {} : { 'data-solo': '' })}
         {!portrait && !action && <div className="initials" aria-hidden>{shortName.split(' ').map((w) => w[0]).slice(0, 2).join('')}</div>}
         <div className="floor" />
