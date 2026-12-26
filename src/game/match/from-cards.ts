@@ -1,9 +1,10 @@
 import type { Card, Catalog, Club } from '../../shared/types'
 import { DEFAULT_FORMATION, FORMATIONS, pickLineup } from '../collection/formations'
 import { initialSquad } from '../career/new-game'
+import { fullAttributes } from '../players/attributes'
 import type { TeamInput } from './types'
 
-const toPlayer = (card: Card): TeamInput['starters'][number] => ({ id: card.id, name: card.name, natural: card.pos, ovr: card.ovr, attrs: card.attrs })
+const toPlayer = (card: Card): TeamInput['starters'][number] => ({ id: card.id, name: card.name, natural: card.pos, ovr: card.ovr, attrs: fullAttributes(card) })
 
 export function teamFromCards(club: Pick<Club, 'name' | 'short' | 'colors'>, formation: string, starters: Card[], bench: Card[]): TeamInput {
   return { name: club.name, short: club.short, colors: club.colors, formation, starters: starters.map(toPlayer), bench: bench.map(toPlayer) }

@@ -13,6 +13,7 @@ import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import sharp, { type Sharp } from 'sharp'
 import { catalogSchema } from '../src/main/catalog'
+import { canonicalClub } from '../src/game/collection/clubs'
 import type { ArtAsset, Catalog } from '../src/shared/types'
 
 const root = path.join(import.meta.dirname, '..', 'local-assets')
@@ -109,9 +110,11 @@ async function preparePlayers(dir: 'players' | 'actions', files: Record<string, 
 await preparePlayers('players', photos, thumbs)
 await preparePlayers('actions', actions, actionThumbs)
 
+// As cartas antigas usam apelidos; sem unificar, o clube fica sem escudo e sem os próprios jogadores.
+for (const card of roster.cards) card.club = canonicalClub(card.club)
 const clubNames = [...new Set([...roster.clubs.map((c) => c.name), ...roster.cards.map((c) => c.club)])]
 await each(await listImages('shields'), async (name) => {
-  const club = clubNames.find((c) => slug(c) === path.parse(name).name)
+  const club = clubNames.find((c) => slug(c) === slug(canonicalClub(path.parse(name).name)))
   if (!club) return
   const input = path.join(source, 'shields', name)
   await save(sharp(input).resize({ width: 200, height: 200, fit: 'inside', withoutEnlargement: true }), `shields/${slug(club)}.webp`, 90)

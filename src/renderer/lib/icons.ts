@@ -1,12 +1,12 @@
 import {
   Activity, AlertTriangle, ArrowLeftRight, BadgeCheck, Ban, BrickWall, CircleDot, Cross, Crosshair, Flag, Flame, Footprints, Goal,
-  Hand, MonitorPlay, MoveHorizontal, MoveVertical, RectangleVertical, Send, Shield, Spline, Swords, Target, Timer, Zap, type LucideIcon,
+  Hand, MonitorPlay, MoveVertical, RectangleVertical, Send, Shield, Spline, Swords, Target, Timer, TriangleAlert, Zap, type LucideIcon,
 } from 'lucide-react'
 import type { Attributes } from '../../shared/types'
-import type { EventType, Order } from '../../game/match/types'
+import type { EventType, Instruction } from '../../game/match/types'
 
-export const ORDER_ICON: Record<Order, LucideIcon> = {
-  atacar: Swords, defender: Shield, pressionar: Flame, passar: Send, chutar: Target, cruzar: Spline, meio: MoveHorizontal, pontas: MoveVertical,
+export const INSTRUCTION_ICON: Record<Instruction, LucideIcon> = {
+  mentalidade: Swords, toque: Send, pressao: Flame, chute: Target, cruzamento: Spline, largura: MoveVertical, entrada: TriangleAlert,
 }
 
 export const EVENT_ICON: Partial<Record<EventType, LucideIcon>> = {
