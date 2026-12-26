@@ -1,0 +1,180 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --color-border-strong: var(--border-strong);
+    --color-neon: var(--neon);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --animate-marquee: marquee 30s linear infinite;
+    --animate-marquee-vertical: marquee-vertical 30s linear infinite;
+    --animate-shimmer: shimmer 2.5s linear infinite;
+    --color-glass-thin-bg: var(--glass-thin-bg);
+    --color-glass-strong-bg: var(--glass-strong-bg);
+    --color-glass-border: var(--glass-border);
+    --color-glass-bg: var(--glass-bg);
+  @keyframes marquee {
+  from {
+    transform: translateX(0);
+        }
+  to {
+    transform: translateX(calc(-100% - var(--gap, 1rem)));
+        }
+    }
+  @keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+        }
+  to {
+    transform: translateY(calc(-100% - var(--gap, 1rem)));
+        }
+    }
+  @keyframes shimmer {
+  from {
+    background-position: 200% 0;
+        }
+  to {
+    background-position: -200% 0;
+        }
+    }
+}
+
+:root {
+    --border-strong: oklch(15% 0 0 / 0.12);
+    --neon: oklch(80% 0.22 145);
+    --success: oklch(70% 0.18 155);
+    --warning: oklch(78% 0.18 75);
+    --glass-bg: oklch(99% 0 0 / 0.55);
+    --glass-border: oklch(15% 0 0 / 0.08);
+    --glass-strong-bg: rgb(255 255 255 / 0.7);
+    --glass-thin-bg: rgb(255 255 255 / 0.45);
+}
+
+.dark {
+    --border-strong: rgb(255 255 255 / 0.1);
+    --neon: oklch(80% 0.22 145);
+    --success: oklch(70% 0.18 155);
+    --warning: oklch(78% 0.18 75);
+    --glass-bg: rgb(28 28 28 / 0.55);
+    --glass-border: rgb(255 255 255 / 0.08);
+    --glass-strong-bg: rgb(28 28 28 / 0.6);
+    --glass-thin-bg: rgb(21 21 21 / 0.45);
+}
+
+@utility scrollbar-hide {
+  &::-webkit-scrollbar {
+    display: none;
+    }
+    scrollbar-width: none;
+}
+
+@utility mask-radial-fade {
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+}
+
+@utility mask-b-fade {
+    mask-image: linear-gradient(to bottom, black 60%, transparent);
+}
+
+@utility glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 24px 60px -24px rgb(0 0 0 / 0.45);
+}
+
+@utility glass-strong {
+    background: var(--glass-strong-bg);
+    backdrop-filter: blur(16px);
+}
+
+@utility glass-thin {
+    background: var(--glass-thin-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+}
+
+@utility press {
+    transition: transform 120ms var(--ease-out);
+  &:active {
+    transform: scale(0.97);
+    }
+}
+
+/* Tema FuteCards: preto e branco. A cor vem só das cartas, dos clubes e dos avisos do jogo. */
+@theme inline {
+  --font-sans: "Archivo Variable", "Segoe UI", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--foreground);
+  --color-primary-foreground: var(--background);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--foreground);
+}
+
+:root {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #141414;
+  --muted: #1f1f1f;
+  --muted-foreground: #a3a3a3;
+  --border: #2b2b2b;
+  --destructive: #f87171;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html, body, #root { height: 100%; }
+  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); overflow: hidden; user-select: none; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--foreground); outline-offset: 3px; }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-thumb { background: #333; border: 3px solid var(--background); border-radius: 9px; }
+}
+
+@utility display-type {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Carta 12:17; toda medida interna usa cqw para manter o desenho em qualquer tamanho. */
+.fc-card { container-type: inline-size; position: relative; aspect-ratio: 12 / 17; overflow: hidden; border-radius: 5%; background: #1b1b1b; isolation: isolate; }
+.fc-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); pointer-events: none; z-index: 5; }
+.fc-card[data-rarity="lenda"]::after { box-shadow: inset 0 0 0 2px #fff; }
+.fc-card[data-rarity="icone"]::after { box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 5px rgb(0 0 0 / .55), inset 0 0 0 6px rgb(255 255 255 / .8); }
+.fc-card .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fc-card .photo { position: absolute; left: 4%; right: 4%; bottom: 17%; width: 92%; height: 74%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 1.5cqw 2.5cqw rgb(0 0 0 / .55)); }
+.fc-card .shade { position: absolute; inset: 0; background: linear-gradient(to top, #000 0, rgb(0 0 0 / .88) 17%, transparent 42%), linear-gradient(100deg, rgb(0 0 0 / .62), transparent 38%); }
+.fc-card .shade-back { background: linear-gradient(100deg, rgb(0 0 0 / .55), transparent 40%); }
+.fc-card .ovr { position: absolute; top: 4cqw; left: 6cqw; font-size: 21cqw; line-height: .95; font-weight: 800; font-stretch: 75%; color: #fff; text-shadow: 0 0 3cqw rgb(0 0 0 / .6); }
+.fc-card .ovr small { display: block; font-size: 8.5cqw; font-weight: 700; font-stretch: 100%; }
+.fc-card .crest { position: absolute; top: 6cqw; right: 6cqw; width: 17cqw; height: 19cqw; object-fit: contain; }
+.fc-card .crest-text { position: absolute; top: 6cqw; right: 6cqw; font-size: 7.5cqw; font-weight: 800; padding: 1.5cqw 2.5cqw; border-radius: 1.5cqw; background: #fff; color: #000; }
+.fc-card .name { position: absolute; left: 5cqw; right: 5cqw; bottom: 9.5cqw; text-align: center; font-weight: 800; font-stretch: 88%; line-height: 1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 1cqw; }
+.fc-card .rarity { position: absolute; left: 0; right: 0; bottom: 3.6cqw; text-align: center; font-size: 5cqw; line-height: 1; font-weight: 600; color: #cfcfcf; }
+.fc-card .initials { position: absolute; inset: 18% 0 24%; display: grid; place-items: center; font-size: 42cqw; font-weight: 800; font-stretch: 75%; color: rgb(255 255 255 / .2); }
+
+.pitch { container-type: size; position: relative; overflow: hidden; border-radius: 12px; background: repeating-linear-gradient(90deg, #171717 0 10%, #1b1b1b 10% 20%); }
+.pitch > .token { position: absolute; left: 0; top: 0; transform: translate(calc(var(--x) * 100cqw - 50%), calc(var(--y) * 100cqh - 50%)); transition: transform var(--move, 500ms) linear; will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) { .pitch > .token { transition-duration: 1ms; } }

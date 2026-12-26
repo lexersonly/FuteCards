@@ -1,0 +1,22 @@
+appId: io.github.lexersonly.futecards
+productName: FuteCards
+directories:
+  output: dist
+files:
+  - out/**
+  - package.json
+  - '!node_modules/**'
+# Imagens preparadas localmente; se a pasta não existir, o jogo usa o elenco de demonstração.
+extraResources:
+  - from: local-assets/generated
+    to: pack
+asar: true
+electronLanguages: [pt-BR, en-US]
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
