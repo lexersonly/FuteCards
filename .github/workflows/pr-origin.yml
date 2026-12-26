@@ -1,9 +1,10 @@
 name: PR origin
 
-# pull_request_target usa o workflow da branch padrão: um PR não consegue alterar a própria regra.
-# Nenhum código do PR é baixado ou executado aqui.
+# O script vem sempre da branch padrão, nunca do PR. O próprio arquivo de workflow ainda pode ser
+# alterado por um PR, então mudanças em .github/ precisam de revisão: o GitHub restringe
+# pull_request_target em repositórios públicos.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, edited]
     branches: [development, tests, release, main]
 
