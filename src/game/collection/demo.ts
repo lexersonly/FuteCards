@@ -56,5 +56,5 @@ export function createDemoCatalog(): Catalog {
       cards.push({ id: `demo-${club.id}-${index}`, name, club: club.name, pos, ovr, rarity: rarityFor(ovr), era: 'demo', attrs })
     })
   }
-  return { source: 'demo', cards, clubs: CLUBS, photos: {}, thumbs: {}, shields: {}, covers: [], banners: [] }
+  return { source: 'demo', cards, clubs: CLUBS, photos: {}, thumbs: {}, actions: {}, actionThumbs: {}, shields: {}, covers: [], banners: [] }
 }

@@ -40,6 +40,9 @@ export interface Catalog {
   /** id da carta -> caminho relativo dentro do pacote */
   photos: Record<string, string>
   thumbs: Record<string, string>
+  /** Foto em jogo, na frente do retrato. Opcional por carta. */
+  actions: Record<string, string>
+  actionThumbs: Record<string, string>
   /** nome do clube -> caminho relativo */
   shields: Record<string, string>
   covers: ArtAsset[]

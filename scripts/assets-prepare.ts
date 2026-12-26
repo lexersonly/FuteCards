@@ -4,6 +4,7 @@
  *
  *   originals/roster.json         cartas e clubes (veja docs/assets.md)
  *   originals/players/<id>.webp   recorte do jogador, com transparência
+ *   originals/actions/<id>.webp   recorte em jogo, de corpo inteiro (opcional)
  *   originals/shields/<slug>.png  escudo do clube
  *   originals/covers/*.webp       fundos de carta
  *   originals/banners/*.webp      banners do clube
@@ -88,17 +89,25 @@ const thumbs: Record<string, string> = {}
 const shields: Record<string, string> = {}
 const ids = new Set(roster.cards.map((c) => c.id))
 
-await each(await listImages('players'), async (name) => {
-  const id = path.parse(name).name
-  if (!ids.has(id)) throw new Error('nenhuma carta usa este arquivo')
-  const input = path.join(source, 'players', name)
-  const framed = await framePlayer(input)
-  await save(sharp(framed).resize({ width: 640, height: 640, fit: 'inside', withoutEnlargement: true }), `players/${id}.webp`, 84)
-  await save(sharp(framed).resize({ width: 280, height: 280, fit: 'inside', withoutEnlargement: true }), `players/thumbs/${id}.webp`, 80)
-  await countInput(input)
-  photos[id] = `players/${id}.webp`
-  thumbs[id] = `players/thumbs/${id}.webp`
-}, (n) => `players/${n}`)
+const actions: Record<string, string> = {}
+const actionThumbs: Record<string, string> = {}
+
+/** Retratos são aproximados; fotos em jogo ficam inteiras. */
+async function preparePlayers(dir: 'players' | 'actions', files: Record<string, string>, small: Record<string, string>): Promise<void> {
+  await each(await listImages(dir), async (name) => {
+    const id = path.parse(name).name
+    if (!ids.has(id)) throw new Error('nenhuma carta usa este arquivo')
+    const input = path.join(source, dir, name)
+    const image = dir === 'players' ? await framePlayer(input) : await sharp(input).ensureAlpha().trim({ background: '#00000000', threshold: 12 }).png().toBuffer()
+    files[id] = `${dir}/${id}.webp`
+    small[id] = `${dir}/thumbs/${id}.webp`
+    await save(sharp(image).resize({ width: 720, height: 720, fit: 'inside', withoutEnlargement: true }), files[id], 84)
+    await save(sharp(image).resize({ width: 300, height: 300, fit: 'inside', withoutEnlargement: true }), small[id], 80)
+    await countInput(input)
+  }, (n) => `${dir}/${n}`)
+}
+await preparePlayers('players', photos, thumbs)
+await preparePlayers('actions', actions, actionThumbs)
 
 const clubNames = [...new Set([...roster.clubs.map((c) => c.name), ...roster.cards.map((c) => c.club)])]
 await each(await listImages('shields'), async (name) => {
@@ -112,14 +121,14 @@ await each(await listImages('shields'), async (name) => {
 
 const covers = await prepareArt('covers', 720, 260)
 const banners = await prepareArt('banners', 1920, 480)
-const manifest = catalogSchema.parse({ source: 'local', ...roster, photos, thumbs, shields, covers, banners })
+const manifest = catalogSchema.parse({ source: 'local', ...roster, photos, thumbs, actions, actionThumbs, shields, covers, banners })
 await fs.writeFile(path.join(staging, 'manifest.json'), JSON.stringify(manifest))
 await fs.rm(output, { recursive: true, force: true })
 await fs.rename(staging, output)
 
 const mb = (n: number): string => `${(n / 1048576).toFixed(1)} MB`
-const missing = roster.cards.filter((c) => !photos[c.id])
-console.log(`Cartas: ${roster.cards.length}, com foto: ${Object.keys(photos).length}, sem foto: ${missing.length}`)
+const missing = roster.cards.filter((c) => !photos[c.id] && !actions[c.id])
+console.log(`Cartas: ${roster.cards.length}, com foto: ${Object.keys(photos).length}, em jogo: ${Object.keys(actions).length}, sem foto: ${missing.length}`)
 if (missing.length) console.log(`Sem foto: ${missing.map((c) => c.id).join(', ')}`)
 console.log(`Escudos: ${Object.keys(shields).length}, capas: ${covers.length}, banners: ${banners.length}`)
 console.log(`Tamanho: ${mb(bytesIn)} de origem, ${mb(bytesOut)} no pacote (inclui miniaturas)`)
