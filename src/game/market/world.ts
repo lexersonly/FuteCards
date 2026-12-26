@@ -47,8 +47,10 @@ export function createWorld(catalog: Catalog, seed: number, userClub: string, ow
   const rng: Rng = { seed: seedOf(seed, 'mundo') }
   const names = shuffle(rng, catalog.clubs.map((c) => c.name))
   const news: string[] = []
+  const best = (club: string): number => Math.max(0, ...cards.filter((c) => clubs[c.id] === club).map((c) => c.ovr))
   for (let i = 0; i + 1 < names.length; i += 2) {
-    const [a, b] = [names[i]!, names[i + 1]!]
+    // Quem tem o maior craque é quem o perde: é a troca que muda o campeonato.
+    const [a, b] = [names[i]!, names[i + 1]!].sort((x, y) => best(y) - best(x)) as [string, string]
     const text = swap(rng, cards, clubs, a, b, locked) ?? swap(rng, cards, clubs, b, a, locked)
     if (text) news.push(text)
   }
