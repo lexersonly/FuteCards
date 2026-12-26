@@ -201,3 +201,12 @@
 .pitch > .token { position: absolute; left: 0; top: 0; transform: translate(calc(var(--x) * 100cqw - 50%), calc(var(--y) * 100cqh - 50%)); transition: transform var(--move, 500ms) linear; will-change: transform; }
 
 @media (prefers-reduced-motion: reduce) { .pitch > .token { transition-duration: 1ms; } }
+
+/* Partida */
+.score-pop { animation: score-pop 600ms cubic-bezier(.2, 1.6, .4, 1); }
+.goal-card { animation: goal-card 450ms cubic-bezier(.2, .9, .2, 1); }
+.headline { animation: headline 1.3s ease-out both; }
+@keyframes score-pop { from { transform: scale(1.7); } }
+@keyframes goal-card { from { opacity: 0; transform: translateX(-2rem); } }
+@keyframes headline { from { opacity: 0; transform: scale(1.25); } 18%, 75% { opacity: 1; transform: none; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .score-pop, .goal-card, .headline { animation: none; } }
